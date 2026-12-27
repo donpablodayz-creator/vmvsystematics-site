@@ -177,14 +177,15 @@ const draw=()=>{
   count.classList.toggle('r',!small&&V.sh<0);bar.style.transform=`scaleY(${clamp(scrollY/Math.max(1,maxY()))})`;hint.style.opacity=scrollY<60?1:0;
   const hn=(1-V.ny/cv.height)*Hh<Hh*.035;const nn=V.non&&hn;if(nn!==night){night=nn;root.classList.toggle('night',!!nn);$('meta[name=theme-color]').content=nn?'#080a0e':'#f1f1ee'}
 };
-let lastY=-1;
+// le fond papier reste visible tant que la carte graphique n'a pas fini la première image
+let lastY=-1,fence=null,shown=false;const reveal=()=>{if(shown)return;if(!fence){fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();return}const r=gl.clientWaitSync(fence,0,0);if(r===gl.ALREADY_SIGNALED||r===gl.CONDITION_SATISFIED){shown=true;dirty=true;cv.classList.add('ready')}};
 const frame=t=>{requestAnimationFrame(frame);const raw=t-last,dt=Math.min(.05,raw/1000);last=t;if(document.hidden)return;T+=calm.matches?dt*.4:dt;
   if(wheel){cur+=(goal-cur)*(1-Math.exp(-dt*11));if(Math.abs(goal-cur)<.4){cur=goal}own=true;scrollTo(0,cur);own=false;if(cur===goal)wheel=false}
   mouse.a+=(mouse.x-mouse.a)*.08;mouse.b+=(mouse.y-mouse.b)*.08;const moving=Math.abs(mouse.x-mouse.a)+Math.abs(mouse.y-mouse.b)>.002;
   const s=scrollY/vhp*U+14,live=(s>PLANES[0].s-10&&s<REVIEW||s>NIGHT-10);
-  if(scrollY!==lastY||dirty||moving||live){lastY=scrollY;dirty=false;draw()}
+  if(scrollY!==lastY||dirty||moving||live){lastY=scrollY;dirty=false;draw()}if(!shown&&lastY>=0)reveal();
   // si la machine peine, on baisse la définition, jamais la réactivité
-  if(raw>24&&raw<120){if(++slow>24&&q>.5){q=Math.max(.5,q-.17);slow=0;size()}}else slow=Math.max(0,slow-.5)};
+  if(shown&&raw>24&&raw<120){if(++slow>24&&q>.5){q=Math.max(.5,q-.17);slow=0;size()}}else slow=Math.max(0,slow-.5)};
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();location.reload()});
 setLang(saved==="fr"?"fr":"en");size();document.fonts&&document.fonts.ready.then(()=>{marks.forEach(m=>m.w=m.el.offsetWidth);dirty=true});requestAnimationFrame(t=>{last=t;frame(t)});
 window.__ready=true;window.__at=(id,f)=>{const o=sec[id];scrollTo(0,(o.a+o.h*f)/U*vhp);wheel=false;cur=goal=scrollY;dirty=true;return scrollY};window.__q=()=>[q,dpr,cv.width,cv.height,gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL??gl.RENDERER)];
