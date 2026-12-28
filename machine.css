@@ -1,17 +1,19 @@
 /* Variante « l'immeuble en coupe » : complète home.css */
-:root{--paper:#cfe3ee;--night:#070b16;--bg:#cfe3ee}
+:root{--paper:#0c0f14;--ink:#eef1f5;--night:#070b16;--bg:#0c0f14}
+section p{color:#b4bdc9}
 html{background:var(--bg)}
 section:not(.dark) .txt,.dark .txt{text-shadow:none}
 .txt{width:min(33vw,760px)}.hero .txt{width:min(38vw,900px)}
 h1{font-size:clamp(44px,min(4.7vw,10vh),150px)}h2{font-size:clamp(42px,min(4.5vw,9vh),140px)}
 .header::before{display:none}
 .header{padding-top:16px}.wordmark,.header-actions{background:color-mix(in srgb,var(--bg) 86%,transparent);border-radius:4px;padding:9px 14px;margin:0 -14px}.header-actions{padding:2px 14px}
-.marks span{border:0;border-radius:3px;background:#11141b;color:#fff;padding:6px 13px 7px}
+.marks span{border:0;background:none;color:#e6eaf0;padding:4px 0;font-weight:500;text-shadow:0 0 8px #000,0 0 3px #000}
 .close{margin-bottom:auto;padding-top:17vh}.end footer{text-shadow:0 0 .6em var(--night),0 0 .3em var(--night)}
 @media(max-width:800px){
   .txt,.hero .txt,[data-side=right] .txt{width:auto}
   .txt{top:11vh}.hero .txt{top:6.5vh;padding-top:6.5vh}
   h1,h2{font-size:clamp(36px,10.4vw,58px)}
   section:not(.dark):not(.hero) .txt::before,.dark:not(.end) .txt::before{content:"";position:absolute;z-index:-1;inset:-12vh 0 calc(22vh - 26px);background:var(--bg)!important;opacity:1;filter:none}
-  .marks span{font-size:14px;padding:4px 9px 5px}
+  .marks span{font-size:14px;padding:3px 0}
+  .close{padding-top:33vh}
 }
