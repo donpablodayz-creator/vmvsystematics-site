@@ -10,7 +10,7 @@ h1{font-size:clamp(44px,min(4.7vw,10vh),150px)}h2{font-size:clamp(42px,min(4.5vw
 .close{margin-bottom:auto;padding-top:17vh}.end footer{text-shadow:0 0 .6em var(--night),0 0 .3em var(--night)}
 @media(max-width:800px){
   .txt,.hero .txt,[data-side=right] .txt{width:auto}
-  .txt{top:11vh}.hero .txt{top:10vh;padding-top:10vh}
+  .txt{top:11vh}.hero .txt{top:6.5vh;padding-top:6.5vh}
   h1,h2{font-size:clamp(36px,10.4vw,58px)}
   section:not(.dark):not(.hero) .txt::before,.dark:not(.end) .txt::before{content:"";position:absolute;z-index:-1;inset:-12vh 0 calc(22vh - 26px);background:var(--bg)!important;opacity:1;filter:none}
   .marks span{font-size:14px;padding:4px 9px 5px}
