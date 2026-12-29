@@ -9,7 +9,7 @@
    Two layouts: wide (desk and ultrawide) and compact (phones). World units are metres, y grows down the page;
    y = 0 is the row of isolators, x = 0 the middle bay and the trunk. */
 import { rng } from './core.js';
-import { Buf, shape, KIND } from './route-map.js';
+import { Buf, shape, KIND } from './route-map.js?v=5';
 
 const { BOX, TUBE, DISC, TRAY, SHADE, CAR, TREE } = KIND;
 const sm = t => { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); };
@@ -57,7 +57,7 @@ export function makeYard(compact) {
     const xt = X(4) + (compact ? 2.0 : 3.3), y0 = L.MY + 1.1, y1 = L.YJ1 + 2;      // and one down the side, to the breakers
     box(under, xt, (y0 + y1) / 2, (y1 - y0) / 2, 0.42, 0, 4, 0.46, Math.round((y1 - y0) / 0.9), 0, Math.PI / 2);
     for (let y = y0 + 3; y < y1; y += 6.3) disc(under, xt - 0.9, y, 0.2, 0, 5);
-    for (let k = 0; k < 5; k++) tube(under, X(k) + 0.5, L.YD + 2.4, xt, L.YD + 2.4 + (4 - k) * 0.16, 0.022, 0, 3, 0.5);      // earth straps to the trench
+    for (let k = 0; k < 5; k++) R();                  // (keeps every seed below where it was)
   }
 
   /* ---- the five lines ---- */
@@ -93,10 +93,11 @@ export function makeYard(compact) {
     tube(base, x, L.YD + 0.85, x, L.YJ0, L.CR, 1.8, 0, 0.5);
     if (k === 2) tube(base, x, L.YJ0, x, L.YJ1, L.CR, 1.8, 0, 0.5);
     else {
-      const N = 10;
+      const N = 40, sd = R();
+      for (let i = 1; i < 10; i++) R();                // (keeps every seed below where it was)
       for (let i = 0; i < N; i++) {
-        const y0 = L.YJ0 + (L.YJ1 - L.YJ0) * i / N, y1 = L.YJ0 + (L.YJ1 - L.YJ0) * (i + 1) / N;
-        tube(base, curveX(k, y0), y0, curveX(k, y1), y1 + 0.03, L.CR, 1.8, 0, 0.5, 0, 1);
+        const y0 = L.YJ0 + (L.YJ1 - L.YJ0) * i / N, y1 = L.YJ0 + (L.YJ1 - L.YJ0) * (i + 1) / N, xa = curveX(k, y0), xb = curveX(k, y1);
+        shape(base, (xa + xb) / 2, (y0 + y1) / 2, Math.hypot(xb - xa, y1 - y0) / 2 + 0.01, L.CR, Math.atan2(y1 - y0, xb - xa), 1.8, TUBE, sd, 0.5, 0, 0, 1);
       }
       const ym = (L.YJ0 + L.YJ1) / 2;
       post(curveX(k, ym), ym);

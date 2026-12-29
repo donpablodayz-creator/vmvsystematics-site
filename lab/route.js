@@ -6,10 +6,10 @@
    positions), the four scenes (the hall, the building behind it and the yard are one place with one camera), the
    words painted in the picture, the cloud, the glow and the final pass. */
 import { boot, clamp, mix, sm, ss, rng } from './core.js';
-import { makeTown, makeCoast, SHADOW, KIND } from './route-map.js';
-import { makeHall, HALL } from './route-hall.js';
-import { makeYard } from './route-yard.js';
-import * as SRC from './route-glsl.js';
+import { makeTown, makeCoast, SHADOW, KIND } from './route-map.js?v=5';
+import { makeHall, HALL } from './route-hall.js?v=5';
+import { makeYard } from './route-yard.js?v=5';
+import * as SRC from './route-glsl.js?v=5';
 
 const FR = {
   title: 'VMV Systematics — Trading pour compte propre',
@@ -21,8 +21,8 @@ const FR = {
   p_people: 'Ici, chaque modèle part d’une question, venue de personnes qui connaissent les marchés. Cette partie-là, nous ne l’automatisons pas.',
   h_ai: 'L’IA les démultiplie.',
   p_ai: 'Une question devient des centaines de modèles candidats, sur plusieurs marchés et plusieurs échelles de temps. Aucun n’a encore notre confiance.',
-  h_time: 'Le temps en efface la plupart.',
-  p_time: 'Chaque modèle est jugé sur un historique de marché qu’il n’a jamais vu. Peu y résistent.',
+  h_time: 'Nous refusons d’être dupes du hasard.',
+  p_time: 'Les bonnes stratégies sont rares, les chanceuses sont partout. Un historique jamais vu en efface la plupart.',
   h_costs: 'Les coûts en effacent encore.',
   p_costs: 'Chaque survivant paie l’intégralité des coûts de trading avant que quiconque ici n’y croie. Aucune hypothèse ne joue en notre faveur.',
   h_bar: 'Nous sommes durs à convaincre.',
@@ -78,12 +78,38 @@ function track(pts, col = 1, log = false) {
 // keys [x, value on wide and desk screens, value on phones]
 const duo = (pts, log) => { const a = track(pts, 1, log), b = track(pts, 2, log); return x => (V.small ? b(x) : a(x)); };
 
+/* the shader programs are compiled one at a time, with a breath between two of them: the page shows its first words at once
+   and the town comes up behind them. (All of them at once is faster on paper, but on some machines the driver then stalls
+   for ten seconds and more: measured, see outils/route.) */
+const Q = SRC.QUAD_VS, LIST = {
+  shape: [SRC.SHAPE_VS, SRC.SHAPE_FS], poly: [SRC.POLY_VS, SRC.POLY_FS], light: [SRC.LIGHT_VS, SRC.LIGHT_FS], hpool: [SRC.HPOOL_VS, SRC.HPOOL_FS],
+  hbead: [SRC.HBEAD_VS, SRC.HBEAD_FS], ribbon: [SRC.RIBBON_VS, SRC.RIBBON_FS], ground: [Q, SRC.GROUND_FS], hfloor: [Q, SRC.HFLOOR_FS],
+  yground: [Q, SRC.YGROUND_FS], roof: [Q, SRC.ROOF_FS], region: [Q, SRC.REGION_FS], down: [Q, SRC.DOWN_FS], up: [Q, SRC.UP_FS],
+  final: [Q, SRC.FINAL_FS], noise: [Q, SRC.NOISE_FS], sky: [Q, SRC.SKY_FS],
+};
+const pause = ms => new Promise(r => setTimeout(r, ms));
+const compile = async gl => {
+  const set = {};
+  for (const k in LIST) {
+    const p = gl.createProgram(), sh = [gl.VERTEX_SHADER, gl.FRAGMENT_SHADER].map((type, i) => {
+      const x = gl.createShader(type);
+      gl.shaderSource(x, LIST[k][i]); gl.compileShader(x); gl.attachShader(p, x);
+      return x;
+    });
+    gl.linkProgram(p);
+    gl.getProgramParameter(p, gl.LINK_STATUS);           // waits for this one; build() reads the answer
+    set[k] = { p, sh };
+    await pause(0);
+  }
+  return set;
+};
+const places = () => ({ town: makeTown(), coast: makeCoast(), hall: makeHall(), yards: [makeYard(false), makeYard(true)] });
+
 try {
   gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
-  if (gl) draw = build(gl);
 } catch (e) {
   window.__err = 'scene: ' + (e && e.message ? e.message : e);
-  gl = null; draw = null;
+  gl = null;
 }
 
 // the words are drawn with the page's own typefaces: wait for them (never for long). If they come later than that, the
@@ -94,12 +120,25 @@ const typeface = document.fonts && document.fonts.load
   ? Promise.race([Promise.all(FACES.map(f => document.fonts.load(f))).then(() => 1), new Promise(r => setTimeout(r, 2500))]).then(ok => { late = !ok; }).catch(() => 0)
   : Promise.resolve();
 
+// the film: the first words are painted, the places are laid out, the shaders compiled, then everything is put together
+const film = async () => {
+  await Promise.race([new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))), pause(150)]);
+  const maps = places(), set = await compile(gl);
+  await typeface;
+  const d = build(gl, set, maps);
+  d.resize(true); d.atlas(); d.start(api);
+  if (late && FACES.every(f => document.fonts.check(f))) late = false;
+  draw = d;
+};
+
 const chartEl = document.querySelector('.chart'), chartBar = chartEl.querySelector('i'), chartLab = chartEl.querySelector('span');
 const footEl = document.querySelector('footer');
 const api = boot({
   canvas: gl ? canvas : null,
   fr: FR,
-  ready: typeface.then(() => { if (draw) draw.atlas(); }),
+  ready: gl ? film().catch(e => {
+    if (!gl.isContextLost()) { window.__err = 'scene: ' + (e && e.message ? e.message : e); canvas.style.display = 'none'; }
+  }) : null,
   resize(v) { const was = V.small; V = v; if (draw) draw.resize(was !== v.small); },
   onLang(l) { LANG = l; if (draw) draw.layout(); },
   frame(st) { if (draw) draw.frame(st.s, st.t); },
@@ -108,43 +147,27 @@ const api = boot({
     if (late && FACES.every(f => document.fonts.check(f))) { late = false; draw.atlas(); } else draw.timing();
   },
 });
-if (draw) draw.start(api);
 
 /* the browser may take the WebGL context away (a driver reset, a tab left in the background). Until it gives it back the
    text stands on the page background; then the film is built again from nothing */
 if (gl) {
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); draw = null; chartEl.classList.remove('on'); });
-  canvas.addEventListener('webglcontextrestored', () => {
-    try { const d = build(gl); d.resize(true); d.atlas(); d.start(api); draw = d; } catch (e) { draw = null; }
-  });
+  canvas.addEventListener('webglcontextrestored', () => { film().catch(() => { draw = null; }); });
 }
 
 /* ====================================================================================================== */
-function build(gl) {
+function build(gl, set, maps) {
   const HDR = !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_half_float');
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
 
   /* ---- programs ---- */
-  const program = (vs, fs) => {
-    const p = gl.createProgram();
-    for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
-      const sh = gl.createShader(type);
-      gl.shaderSource(sh, src); gl.compileShader(sh);
-      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(sh));
-      gl.attachShader(p, sh);
-    }
-    gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
-    const u = {};
+  const PR = {};
+  for (const k in set) {
+    const { p, sh } = set[k], u = {};
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(k + ': ' + sh.map(x => gl.getShaderInfoLog(x)).join(' ') + gl.getProgramInfoLog(p));
     for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const name = gl.getActiveUniform(p, i).name.replace(/\[0\]$/, ''); u[name] = gl.getUniformLocation(p, name); }
-    return { p, u };
-  };
-  const PR = {
-    shape: program(SRC.SHAPE_VS, SRC.SHAPE_FS), poly: program(SRC.POLY_VS, SRC.POLY_FS), light: program(SRC.LIGHT_VS, SRC.LIGHT_FS),
-    hpool: program(SRC.HPOOL_VS, SRC.HPOOL_FS), hbead: program(SRC.HBEAD_VS, SRC.HBEAD_FS), ribbon: program(SRC.RIBBON_VS, SRC.RIBBON_FS), ground: program(SRC.QUAD_VS, SRC.GROUND_FS),
-    hfloor: program(SRC.QUAD_VS, SRC.HFLOOR_FS), yground: program(SRC.QUAD_VS, SRC.YGROUND_FS), roof: program(SRC.QUAD_VS, SRC.ROOF_FS), region: program(SRC.QUAD_VS, SRC.REGION_FS),
-    down: program(SRC.QUAD_VS, SRC.DOWN_FS), up: program(SRC.QUAD_VS, SRC.UP_FS), final: program(SRC.QUAD_VS, SRC.FINAL_FS),
-  };
+    PR[k] = { p, u };
+  }
   let cur = null;
   const use = pr => { if (cur !== pr) { cur = pr; gl.useProgram(pr.p); } return pr.u; };
   gl.uniform1i(use(PR.shape).uWords, 3);
@@ -212,15 +235,15 @@ function build(gl) {
     pools: m.pools ? instanced(m.pools.data, 8) : null, pts: instanced(m.pts.data, 8),
     words: m.words || [], wu: moving(96), wt: moving(8), tpl: {},
   });
-  const town = place(makeTown()), coast = place(makeCoast()), hall = place(makeHall());
+  const town = place(maps.town), coast = place(maps.coast), hall = place(maps.hall);
   town.path = ribbon(town.m.path);
   coast.path = ribbon(coast.m.path);
   hall.path = ribbon(hall.m.path);
   hall.hp = instanced(hall.m.hp.data, 8);
   hall.beads = instanced(hall.m.beads.data, 8);
   hall.far = instanced(hall.m.far.data, 8);
-  const yards = [false, true].map(c => {
-    const p = place(makeYard(c));
+  const yards = maps.yards.map(m => {
+    const p = place(m);
     p.L = p.m.L; p.lines = p.L.paths.map(q => ribbon(q)); p.trunk = ribbon(p.L.trunk); p.roof = instanced(p.m.roof.data, 12);
     p.db = moving(40); p.dt = moving(40); p.dl = moving(8, 8);
     return p;
@@ -257,7 +280,7 @@ function build(gl) {
       quad();
     };
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
-    const pn = program(SRC.QUAD_VS, SRC.NOISE_FS), ps = program(SRC.QUAD_VS, SRC.SKY_FS);
+    const pn = PR.noise, ps = PR.sky;
     const atl = sized(gl.TEXTURE5, 1024, HDR), sky = sized(gl.TEXTURE4, SKY, false);
     bake(pn, atl, 1024);
     bake(ps, sky, SKY, 5);
@@ -265,7 +288,7 @@ function build(gl) {
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.deleteFramebuffer(fb); gl.deleteTexture(atl); gl.deleteProgram(pn.p); gl.deleteProgram(ps.p);
+    gl.deleteFramebuffer(fb); gl.deleteTexture(atl);
     gl.activeTexture(gl.TEXTURE0);
   }
   /* the words of the picture: one strip per word and language in a single-channel texture, drawn with the page's typeface;

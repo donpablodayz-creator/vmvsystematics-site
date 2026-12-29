@@ -732,6 +732,8 @@ float farY(float x){
   return uFar[0] + uFar[1] * sin(x * uFar[2] + uFar[3]) + uFar[4] * (1.0 - smoothstep(uFar[5], uFar[6], x))
        + uFar[7] * smoothstep(uFar[8], uFar[8] + 22.0, x) * (1.0 - smoothstep(uFar[9] - 22.0, uFar[9], x));
 }
+// the far shore as the sea bed knows it: the inlet opens gently and the dock does not count, so the depth contours stay unbroken curves
+float farC(float x){ return uFar[0] + uFar[1] * sin(x * uFar[2] + uFar[3]) + uFar[4] * (1.0 - smoothstep(uFar[5] - 520.0, uFar[6] + 420.0, x)); }
 void main(){
   float px = uView.z, t = uView.w;
   vec2 w = uView.xy + (gl_FragCoord.xy - 0.5 * uRes) * vec2(1.0, -1.0) / px;
@@ -741,7 +743,7 @@ void main(){
   vec3 pave = vec3(0.100, 0.103, 0.112) * (0.72 + 0.5 * n1) * (0.84 + 0.32 * n2) * (0.9 + 0.2 * n3) * setts(w, px);
   vec3 earth = vec3(0.046, 0.058, 0.042) * (0.7 + 0.6 * n1) * (0.8 + 0.4 * n2);
   vec3 col = mix(earth, pave, town) * E;
-  float dw = 1e5, open = 0.0;                // signed distance to the water's edge (negative in the water)
+  float dw = 1e5, open = 0.0, bed = 0.0, bs = 1.0, bk = 1.0;     // signed distance to the water's edge (negative in the water)
   if (uRiv[7] > 0.0) {
     float rx = uRiv[0] + uRiv[1] * sin(w.y * uRiv[2] + uRiv[3]) + uRiv[4] * sin(w.y * uRiv[5] + uRiv[6]);
     float rd = uRiv[1] * uRiv[2] * cos(w.y * uRiv[2] + uRiv[3]) + uRiv[4] * uRiv[5] * cos(w.y * uRiv[5] + uRiv[6]);
@@ -752,6 +754,10 @@ void main(){
     float fy = farY(w.x), fd = farY(w.x + 0.5) - farY(w.x - 0.5);
     float ds = max(sy - w.y, (w.y - fy) * mix(inversesqrt(1.0 + fd * fd), 1.0, smoothstep(30.0, 170.0, fy - w.y)));     // true distance near the quay of the inlet
     open = step(ds, dw);
+    float ba = w.y - sy, bb = farC(w.x) - w.y, bh = clamp(0.5 + (bb - ba) / 480.0, 0.0, 1.0), bg = 0.5 * (farC(w.x + 1.0) - farC(w.x - 1.0));
+    bed = mix(bb, ba, bh) - 240.0 * bh * (1.0 - bh);                          // depth for the contours: smooth from shore to shore
+    bk = abs(1.0 - 2.0 * bh);                                                 // the bed is flat halfway across: no line there
+    bs = inversesqrt(1.0 + bg * bg * (1.0 - bh) * (1.0 - bh));
     dw = min(dw, ds);
   }
   float wm = aa(dw, px);
@@ -770,9 +776,9 @@ void main(){
     wc += vec3(0.80, 0.89, 1.0) * step(1.0 - 0.075 * gm, gh) * exp(-dot(gp, gp) / 1.7) * tw * tw * 2.4;
     if (open > 0.5) {                        // depth contours, as on a chart
       float sp = uWat.y;
-      float dd = dep + 90.0 * (nz(uNoise, w * 0.000011).r - 0.5) + 34.0 * (nz(uNoise, w * 0.000034 + 0.5).g - 0.5);
-      float f = abs(fract(dd / sp + 0.5) - 0.5) * sp * px;
-      float ln = (1.0 - smoothstep(0.7, 1.5, f)) * smoothstep(sp * 0.5, sp * 1.1, dep);
+      float dd = bed + 90.0 * (nz(uNoise, w * 0.000011).r - 0.5) + 34.0 * (nz(uNoise, w * 0.000034 + 0.5).g - 0.5);
+      float f = abs(fract(dd / sp + 0.5) - 0.5) * sp * px * bs / max(bk, 0.25);
+      float ln = (1.0 - smoothstep(0.7, 1.5, f)) * smoothstep(sp * 0.5, sp * 1.1, dep) * smoothstep(0.18, 0.5, bk);
       float major = step(mod(floor(dd / sp + 0.5), 5.0), 0.5);
       float calm = 1.0 - uCalm.y * (1.0 - smoothstep(uCalm.x - 0.07, uCalm.x + 0.03, gl_FragCoord.x / uRes.x));
       wc += vec3(0.030, 0.050, 0.088) * ln * (0.5 + 0.9 * major) * calm;
@@ -997,10 +1003,7 @@ void main(){
   col = mix(sea, col, land);
   col = mix(col, vec3(0.16, 0.18, 0.21), aa(abs(ds) - 1.2 / px, px) * 0.45);
   float rx = routeX(p.y);
-  // the hall: a pale roof beside the line, its yard under floodlights at its lower end
-  vec2 qh = p - vec2(routeX(4700.0) + 140.0, 4700.0), dh = abs(qh) - vec2(420.0, 200.0);
-  float hall = aa(max(dh.x, dh.y), px);
-  col = mix(col, vec3(0.050, 0.058, 0.074) + vec3(0.05, 0.058, 0.07) * step(-1.5 / px, max(dh.x, dh.y)), hall);
+  // the hall and its yard: one cool point of light on the line
   vec2 qy = p - vec2(routeX(5010.0), 5010.0);
   col += COOL * (0.16 * exp(-dot(qy, qy) / 14000.0) + 1.6 * exp(-dot(qy, qy) * px * px / 9.0));
   // lights: the town where it began, the star of avenues on the near shore, the quarter across the water, a few villages
@@ -1015,10 +1018,11 @@ void main(){
              + 0.005 * smoothstep(0.55, 0.8, nz(uNoise, p * 0.000006 + 0.4).b);
   vec2 cc = p / 64.0, ci = floor(cc), cf = (fract(cc) - 0.5 - (vec2(h21(ci + 1.7), h21(ci + 5.3)) - 0.5) * 0.7) * 64.0 * px;
   float hr = h21(ci);
-  float lightp = step(1.0 - dens * 0.6, hr) * land * (1.0 - hall) * exp(-dot(cf, cf) / 1.6);
+  float lightp = step(1.0 - dens * 0.6, hr) * land * exp(-dot(cf, cf) / 1.6);
   col += mix(WARM, COOL, step(farY(p.x), p.y) * 0.6) * lightp * (0.6 + 1.8 * fract(hr * 13.0)) * (0.9 + 0.1 * sin(t * 1.3 + hr * 90.0));
   // the route
   float dl = abs(p.x - rx) * px, on = clamp((uReg.x - p.y) * px / 1.5 + 0.5, 0.0, 1.0) * clamp(p.y * px / 1.5 + 0.5, 0.0, 1.0);
+  on *= 1.0 - smoothstep(-1100.0, 0.0, p.y - uReg.x) * smoothstep(15700.0, 16700.0, uReg.x);      // it leaves for the dark at the foot of the last screen
   float ph = abs(fract((p.y + uReg.y) / 2600.0) - 0.5) * 2600.0;
   vec4 lc = lineCol(dl, uLine, 0.0, 1.0, 0.0);
   col = col * (1.0 - lc.a * on) + lc.rgb * on;

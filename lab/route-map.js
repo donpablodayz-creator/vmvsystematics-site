@@ -552,6 +552,21 @@ export function makeCoast() {
     }
   };
 
+  const allDry = V => { for (let k = 0; k < V.length; k += 2) if (!dryF(V[k], V[k + 1])) return false; return true; };
+  const cutBack = b => {                             // a block of the far shore cut back from the water, from whichever side keeps most of it
+    if (allDry(b.V)) return b;
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, best = null, ba = 0;
+    for (let k = 0; k < b.V.length; k += 2) { x0 = Math.min(x0, b.V[k]); x1 = Math.max(x1, b.V[k]); y0 = Math.min(y0, b.V[k + 1]); }
+    for (const [nx, ny, c0] of [[0, -1, -y0], [-1, 0, -x0], [1, 0, x1]]) for (let t = 1; t < 70; t++) {
+      const r = clip(b.V, b.E, nx, ny, c0 - t * 4, -9);
+      if (r[0].length < 6) break;
+      if (allDry(r[0])) { const a = Math.abs(area(r[0])); if (a > ba) { ba = a; best = r; } break; }
+    }
+    return best && { V: best[0], E: best[1] };
+  };
+  // the ground of a block further inland that still touches the inlet is cut too (its buildings already keep off the water)
+  const pave = (b, kind, tone) => { const q = b && cutBack(b); if (q) poly(o, q.V, kind, tone); };
+
   cells.forEach((c, i) => {
     const s = S[i], n = c.V.length >> 1, far = !!s.far;
     if (far) R = RF; else if (R === RF) R = at(66291);
@@ -574,18 +589,8 @@ export function makeCoast() {
       const d = SHd(s.x), l = Math.hypot(1, d), nx = -d / l, ny = 1 / l, r = clip(kerb.V, kerb.E, nx, ny, nx * s.x + ny * SH(s.x) - QS, -9);
       kerb = { V: r[0], E: r[1] };
     } else if (far && s.y < FAR(s.x) + 420) {       // the far waterfront: nothing is built beyond the quay, the inlet or the dock
-      const allDry = V => { for (let k = 0; k < V.length; k += 2) if (!dryF(V[k], V[k + 1])) return false; return true; };
-      if (!allDry(kerb.V)) {                         // cut it back from the water, from whichever side keeps most of it
-        let x0 = 1e9, x1 = -1e9, y0 = 1e9, best = null, ba = 0;
-        for (let k = 0; k < kerb.V.length; k += 2) { x0 = Math.min(x0, kerb.V[k]); x1 = Math.max(x1, kerb.V[k]); y0 = Math.min(y0, kerb.V[k + 1]); }
-        for (const [nx, ny, c0] of [[0, -1, -y0], [-1, 0, -x0], [1, 0, x1]]) for (let t = 1; t < 70; t++) {
-          const r = clip(kerb.V, kerb.E, nx, ny, c0 - t * 4, -9);
-          if (r[0].length < 6) break;
-          if (allDry(r[0])) { const a = Math.abs(area(r[0])); if (a > ba) { ba = a; best = r; } break; }
-        }
-        if (!best) return;
-        kerb = { V: best[0], E: best[1] };
-      }
+      kerb = cutBack(kerb);
+      if (!kerb) return;
     }
     if (kerb.V.length < 6 || Math.abs(area(kerb.V)) < 60) return;
     if (s.t === 'sq') {                            // the round place at the centre of the quarter
@@ -594,11 +599,11 @@ export function makeCoast() {
       return;
     }
     if (s.park) {
-      poly(o, kerb.V, 3, R());
+      if (far) pave(kerb, 3, R()); else poly(o, kerb.V, 3, R());
       scatter(kerb.V, Math.round(Math.abs(area(kerb.V)) / 120), 4, (x, y) => tree(o, x, y, 4 + R() * 3, 10));
       return;
     }
-    poly(o, kerb.V, 0, far ? -1.1 + 0.6 * R() : R());      // (the far quarter is paved darker: its blocks are more open)
+    if (far) pave(kerb, 0, -1.1 + 0.6 * R()); else poly(o, kerb.V, 0, R());      // (the far quarter is paved darker: its blocks are more open)
     const line = inset(kerb.V, kerb.E, () => SIDE);
     if (!line) return;
     if (far) {
@@ -607,7 +612,7 @@ export function makeCoast() {
       else if (quay && q < 0.42) sheds(line.V);
       else {
         const court = inset(line.V, line.E, () => 13);
-        if (court) poly(o, court.V, 1, R());
+        if (court) pave(court, 1, R());
         perimeter(o, line, Object.assign({}, FARC, { mat: R() < 0.6 ? 1 : 2 }));
         const back = inset(line.V, line.E, () => 23);
         if (back && Math.abs(area(back.V)) > 500 && R() < 0.6) perimeter(o, back, Object.assign({}, FARK, { mat: 2 }));

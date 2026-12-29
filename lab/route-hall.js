@@ -10,7 +10,7 @@
    branches in three; after the second, costs leave five short ones.
    World units are metres; x = 0 is the central corridor, y grows down the page. */
 import { rng } from './core.js';
-import { Buf, shape, KIND } from './route-map.js';
+import { Buf, shape, KIND } from './route-map.js?v=5';
 
 const { BOX, TUBE, DISC, TRAY, PAINT, CAB, BRANCH, DOOR } = KIND;
 const SEG = 12, GAP = 1.2, NR = 16, NL = 11;         // twenty cabinets, then a cross aisle; blocks of cabinets to the right and to the left
