@@ -1,0 +1,135 @@
+/* APPROACH — "On instruments". Loaded after core.css. */
+:root{--bg:#3b4450;--ink:#eef1f5;--accent:#ff5a30}
+
+/* type: Archivo, extended, upper case; one text face */
+h1,h2,.line{font-family:Archivo,Arial,sans-serif;font-weight:600;font-stretch:125%;text-transform:uppercase;letter-spacing:-.012em;
+  line-height:.98;font-size:clamp(34px,min(3.9vw,8vh),104px);text-wrap:balance;text-shadow:0 2px 30px rgba(5,8,13,.5)}
+p{font-weight:420;text-shadow:0 1px 16px rgba(5,8,13,.6)}
+/* the header: a soft dark halo under the links, so that the inactive language stays legible over lit cloud */
+.header-actions{text-shadow:0 0 12px rgba(5,8,13,.6),0 0 3px rgba(5,8,13,.45)}
+
+/* text blocks: fixed in a calm zone of the picture; approach.js fades each one in and out with the scroll.
+   A block that is out is transparent, not hidden: it stays in the page for a screen reader and for find-in-page;
+   only the block that is on has its own layer */
+.beat{position:fixed;z-index:1;left:var(--pad);top:calc(22*var(--vh));width:min(44vw,1040px);opacity:0;pointer-events:none;-webkit-user-select:none;user-select:none}
+.beat.on{pointer-events:auto;-webkit-user-select:auto;user-select:auto;will-change:opacity,transform}
+.beat.narrow{width:min(26vw,640px)}
+.beat p{max-width:34ch}
+.beat .line{margin:0;max-width:none;font-size:clamp(30px,min(2.5vw,6vh),68px);text-shadow:0 2px 30px rgba(5,8,13,.5)}
+.beat.narrow h2{font-size:clamp(30px,min(2.5vw,6vh),68px)}
+
+/* the ending: three sentences, three lines; the legal lines in two columns, all of it left of the rift (--foot from approach.js) */
+.end .close{padding-top:22vh}
+.end h2{max-width:none;font-size:clamp(34px,min(3.2vw,8vh),96px)}
+.end h2 span{display:block;white-space:nowrap}
+.end footer{position:relative;z-index:1}
+.end footer p{text-shadow:none}                          /* they sit on the shaded foot of the picture; a blurred shadow there cost a frame when the lines came in */
+@media(min-width:801px){
+  .end footer{display:grid;grid-template-columns:1fr 1fr;gap:8px 44px;justify-content:start;width:var(--foot,56vw);max-width:920px}
+  .end footer p{max-width:none}
+  .end footer p:first-child{grid-row:1/3}
+  .end footer p:nth-child(2){align-self:end}
+}
+
+/* instruments: two tapes, matte, engraved. They sit on the edges and take the stage in the risk chapter (approach.js) */
+.progress{display:none}                                  /* the right tape shows the progress, chapter by chapter */
+.tapes{position:fixed;z-index:3;inset:0 auto auto 0;width:100vw;height:calc(100*var(--vh));pointer-events:none;overflow:hidden}
+.tapes.stage{top:86px;height:calc(100*var(--vh) - 86px)}      /* on stage they stop under the header: a plain rectangular clip */
+.tapes.stage .tape{top:-86px}
+.tape{position:absolute;top:0;left:0;height:calc(100*var(--vh));width:60px;pointer-events:none;color:#eef1f5;opacity:0;visibility:hidden;will-change:transform;
+  font:500 14px/1 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;
+  --min:24px;--maj:120px;--tk:12px;--tK:24px;--th:1.5px;--tH:1.5px;--bw:10px;--wo:1;--o:1}
+/* An edge tape fades through --o (approach.js): every part is a layer of its own and takes the opacity itself, so the
+   tape never needs a group surface. Drawing such a surface for the first time cost a frame in the middle of a scroll */
+.tape-r{left:auto;right:0}
+.tape .win{position:absolute;inset:0;overflow:hidden}
+.tape .win::before{content:"";position:absolute;inset:0;opacity:var(--o);will-change:opacity;
+  background:linear-gradient(to right,rgba(5,7,11,.93),rgba(11,14,19,.84));box-shadow:inset -1.5px 0 0 rgba(238,241,245,.72)}
+.tape-r .win::before{background:linear-gradient(to left,rgba(5,7,11,.93),rgba(11,14,19,.84));box-shadow:inset 1.5px 0 0 rgba(238,241,245,.72)}
+.tape i{position:absolute;display:block}
+.tape .ticks{right:0;top:calc(-1*var(--maj));height:calc(100% + 2*var(--maj));width:var(--tK);opacity:calc(.88*var(--o));will-change:transform;
+  background-image:linear-gradient(to bottom,currentColor var(--th),transparent var(--th)),linear-gradient(to bottom,currentColor var(--tH),transparent var(--tH));
+  background-size:var(--tk) var(--min),var(--tK) var(--maj);background-repeat:repeat-y;background-position:right top}
+.tape-r .ticks{right:auto;left:0;background-position:left top}
+.tape .band{left:0;top:0;width:var(--bw);height:calc(130*var(--vh));opacity:var(--o);will-change:transform;
+  background:repeating-linear-gradient(135deg,var(--accent) 0 5px,rgba(8,11,16,.6) 5px 10px)}
+.tape .band::after{content:"";position:absolute;left:0;width:var(--tw,200px);height:2px;background:var(--accent)}      /* as wide as the window, no more: the layer stays small */
+.tape .band.hi{margin-top:calc(-130*var(--vh))}
+.tape .band.hi::after{bottom:0}
+.tape .band.lo::after{top:0}
+.tape .bar{left:0;right:0;top:0;height:2px;margin-top:-1px;background:currentColor;opacity:var(--o);will-change:transform}
+.tape .stop{left:0;right:0;top:0;height:5px;margin-top:-2.5px;background:currentColor;opacity:0;visibility:hidden;will-change:transform}
+.tape .idx{left:100%;top:0;width:0;height:0;margin:-7px 0 0 5px;border:7px solid transparent;border-left:0;border-right:10px solid currentColor;opacity:var(--o);will-change:transform}
+.tape-r .idx{left:auto;right:100%;margin:-7px 5px 0 0;border-right:0;border-left:10px solid currentColor}
+.tape .bug{right:100%;top:0;width:38px;height:28px;margin:-14px 5px 0 0;background:var(--accent);clip-path:polygon(0 0,66% 0,100% 50%,66% 100%,0 100%);opacity:0;visibility:hidden;will-change:transform}
+.tape .cap{position:absolute;top:0;left:100%;margin:-.5em 0 0 24px;white-space:nowrap;opacity:0;visibility:hidden;will-change:transform}
+.tape .cap b{display:block;margin:-6px 0;padding:6px 9px 5px;background:rgba(7,9,13,.84)}      /* a small placard: legible on any cloud */
+.tape .cap b{font-weight:500}
+.tape .c-lim b{background:none;padding:0;margin:0;text-shadow:0 0 10px rgba(5,8,13,.95),0 0 3px rgba(5,8,13,.9)}
+.tape .cap.lim,.tape .c-lim{color:var(--accent)}
+.tape .c-lim{opacity:var(--o);margin-top:10px}
+.tape-r .cap{left:auto;right:100%;margin:-.5em 24px 0 0}
+.tape .tw{position:absolute;right:100%;top:0;margin:-.5em 38px 0 0;white-space:nowrap;opacity:calc(.6*var(--wo)*var(--o));visibility:hidden;will-change:transform;
+  text-shadow:0 0 10px rgba(5,8,13,.95),0 0 3px rgba(5,8,13,.9)}
+.tape .tw::after{content:"";position:absolute;left:100%;top:50%;width:14px;height:1.5px;margin:-.75px 0 0 8px;background:currentColor}
+.tape .tw.cur{opacity:calc(var(--wo)*var(--o))}
+
+/* on stage: instruments with a bezel, glass, engraved graduations, a fixed pointer, and a bug on each limit */
+.tape.out .win::before{display:none}
+.tape.out .win{background:linear-gradient(to right,#05070a,#11151c 44%,#0c0f15 56%,#06080c);
+  box-shadow:inset 0 0 0 2px #030406,inset 0 0 0 4px rgba(128,140,158,.6),inset 0 0 0 5.5px #05070a,0 0 0 2px rgba(3,5,8,.5)}      /* no blurred shadow: nothing costly to paint when they come on */
+.tape.out .win::after{content:"";position:absolute;inset:0;background:linear-gradient(102deg,transparent 0 20%,rgba(206,220,242,.075) 20% 37%,transparent 37% 60%,rgba(206,220,242,.035) 60% 66%,transparent 66%)}
+.tape.out .ticks{right:10px;opacity:calc(.96*var(--o));      /* engraved: a dark line under each graduation */
+  background-image:linear-gradient(to bottom,currentColor var(--th),transparent var(--th)),linear-gradient(to bottom,currentColor var(--tH),transparent var(--tH)),
+    linear-gradient(to bottom,transparent var(--th),#000 var(--th),#000 calc(var(--th) + 1.5px),transparent calc(var(--th) + 1.5px)),
+    linear-gradient(to bottom,transparent var(--tH),#000 var(--tH),#000 calc(var(--tH) + 1.5px),transparent calc(var(--tH) + 1.5px));
+  background-size:var(--tk) var(--min),var(--tK) var(--maj),var(--tk) var(--min),var(--tK) var(--maj)}
+.tape-r.out .ticks{right:auto;left:10px}
+.tape.out .band{left:10px;opacity:.3}                    /* approach.js lights them up as the bugs lock */
+.tape.out .band::after{height:3px}
+.tape.out .bar{height:3px;margin-top:-1.5px;box-shadow:0 0 0 1.5px rgba(0,0,0,.75)}
+.tape-l.out .idx{border-width:11px 16px 11px 0;margin:-11px 0 0 7px}
+.tape-r.out .idx{border-width:11px 0 11px 16px;margin:-11px 7px 0 0}
+.tape.out .cap{left:auto;right:100%;margin:-.5em 18px 0 0;font-size:clamp(16px,1.65vh,20px)}
+.tape.out .cap b{margin:-9px 0;padding:9px 13px 8px}
+.tape-l.out .cap.lim{margin-right:54px}
+.tape-l.out .cap{white-space:normal;width:max-content;max-width:var(--capw,60vw);text-align:right;line-height:1.25}
+.tape-l.out .cap b{display:inline-block}
+.tape-r.out .cap{right:auto;left:100%;margin:-.5em 0 0 18px}
+
+/* captions inside the picture (placards fixed on the weather), and the annunciator */
+.note{position:fixed;z-index:3;left:0;top:0;margin-top:-1em;padding:9px 13px 8px;pointer-events:none;color:#eef1f5;background:rgba(7,9,13,.84);opacity:0;visibility:hidden;white-space:nowrap;
+  font:500 clamp(14px,1.45vh,17px)/1 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase}
+.tag{position:fixed;z-index:3;left:0;top:0;color:rgba(238,241,245,.55);pointer-events:none;
+  font:500 14px/1 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;opacity:0;visibility:hidden;
+  text-shadow:0 0 10px rgba(5,8,13,.9)}
+.tag::before{content:"";display:inline-block;width:.62em;height:.62em;margin-right:.8em;border:1.5px solid currentColor;vertical-align:-.02em}
+.tag.lit{color:#eef1f5}
+.tag.lit::before{background:currentColor}
+
+.scroll-hint{font:500 13px/1 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase}
+
+/* a narrow desktop window: the type keeps clear of the pointer of the left tape */
+@media(min-width:801px) and (max-width:1279px){:root{--pad:64px}}
+
+@media(max-width:800px){
+  h1,h2{font-stretch:112%;font-size:clamp(28px,9vw,44px);line-height:1}
+  .beat,.beat.narrow{left:22px;right:22px;width:auto;top:calc(10.5*var(--vh))}
+  .beat .line,.beat.narrow h2{font-size:clamp(28px,9vw,44px);font-stretch:112%}
+  .beat p{max-width:none}
+  .end h2{font-size:clamp(24px,7.3vw,40px)}
+  .end h2 span{white-space:normal}
+  .tape{width:14px;font-size:12px;letter-spacing:.08em}
+  .tape .idx,.tape .tw,.tape .c-lim,.tape .c-pos,.tape .bug{display:none}
+  .tape.out .win{box-shadow:inset 0 0 0 1.5px rgba(128,140,158,.6)}
+  .tape.out .win::after{display:none}
+  .tape.out .ticks,.tape-r.out .ticks{right:0;left:auto}
+  .tape-r.out .ticks{right:auto;left:0}
+  .tape.out .band{left:0;opacity:1}
+  .tape .cap,.tape.out .cap{left:100%;right:auto;margin:-.6em 0 0 8px;white-space:normal;width:max-content;max-width:9.6em;line-height:1.3;font-size:12px}
+  .tape .cap b,.tape.out .cap b{margin:-6px 0;padding:6px 9px 5px}
+  .tape .c-exp,.tape.out .c-exp{margin-top:-3.1em}
+  .tape-r .cap,.tape-r.out .cap{left:auto;right:100%;margin:-.6em 8px 0 0;text-align:right}
+  .note{font-size:12px;padding:7px 9px 6px}
+  .tag{font-size:12px}
+}

@@ -1,0 +1,108 @@
+/* MONOGRAM — "V, M, V". Print-flat: warm white paper, ink-black letter masses, one red line.
+   On desktop every text block is fixed and moved with the world by monogram.js (so it travels with the picture).
+   On phones the text lives in a paper plate at the top of the screen and the film plays in the window below it. */
+:root{--bg:#f4f3ef;--paper:#f4f3ef;--ink:#0b0b0c}
+body{color:var(--ink)}
+main{z-index:auto}
+section{--u:-1}
+section[data-theme=light]{color:var(--ink)}
+
+/* the header, the scroll hint and the progress bar invert themselves against whatever passes under them (paper or slab) */
+:root .header,:root .scroll-hint,:root[data-theme] .header,:root[data-theme] .scroll-hint{color:#fff;mix-blend-mode:difference}
+:root[data-theme] .wordmark img{filter:none}
+.wordmark img{width:clamp(150px,11.5vw,220px)}
+.progress{mix-blend-mode:difference}
+.progress i{background:#8b8b8b}
+
+h1,h2{font-family:Archivo,Arial,sans-serif;font-weight:700;font-stretch:105%;letter-spacing:-.036em;line-height:.98;text-wrap:balance}
+h1{font-size:min(4vw,9.4vh)}
+h2{font-size:min(4vw,9.6vh)}
+p{font-weight:400;margin-top:0;max-width:34ch}
+
+@media(min-width:801px){
+  /* a block that is off the screen is transparent, not hidden: it stays in the page for a screen reader or a search */
+  .txt{position:fixed;inset:0 0 auto;z-index:2;width:auto;margin:0;padding:0;opacity:0;pointer-events:none;will-change:transform}
+  h2 span{white-space:nowrap}
+
+  /* opening: title on the paper above the wordmark */
+  .lead{display:grid;padding:0 var(--pad);grid-template-columns:1fr auto;align-items:end;column-gap:6vw}
+  .lead p{max-width:31ch;padding-bottom:.35em}
+
+  /* poster: a headline that fills the mouth of the first V; the body sits beside the red dot */
+  .poster h2{text-align:center;font-size:min(6.5vw,15.5vh);letter-spacing:-.042em;line-height:.94}
+  .poster p{position:absolute;top:calc(39.6*var(--vh));left:calc(50% + 3.4vw);max-width:27ch}
+  /* landing: the same size under the market hairline; the body starts beside the red point */
+  .landing h2{text-align:center;font-size:min(6.5vw,15.5vh);letter-spacing:-.042em;line-height:.94;white-space:nowrap}
+  .landing p{margin:1.1em 0 0 calc(50% + 3.4vw);max-width:30ch}
+
+  /* slab: reversed out on a black mass, aligned with the logo */
+  .slab{padding:0 var(--pad);color:var(--paper)}
+  .slab h2{font-size:min(4.5vw,10.7vh)}
+  .slab p{margin-top:1.15em;max-width:27ch}
+  :lang(fr) .slab h2{font-size:min(3.4vw,8.1vh)}
+  .slab.r{text-align:right}
+  .slab.r p{margin-left:auto}
+  [data-id=ai] .slab h2{font-size:min(3.7vw,8.8vh)}
+  [data-id=ai] .slab p{max-width:23ch}
+
+  /* split: one sentence on two masses, the paper between them */
+  .split{color:var(--paper)}
+  .split h2{display:grid;grid-template-columns:1fr 1fr;font-size:min(5.5vw,13vh);letter-spacing:-.042em}
+  /* the halves ride the two masses (--px): the jaws of the first V, the halves of the baseline */
+  .split .hl{justify-self:end;margin-right:calc(var(--gp,40)*1px);transform:translateX(calc(var(--px,0)*-1px))}
+  .split .hr{justify-self:start;margin-left:calc(var(--gp,40)*1px);transform:translateX(calc(var(--px,0)*1px))}
+  .split p{margin:1.3em 0 0 calc(50% + var(--gp,40)*1px + .3em);max-width:30ch;transform:translateX(calc(var(--px,0)*1px))}
+  :lang(fr) .split h2{font-size:min(4.4vw,10.4vh)}
+  /* the baseline: each half of the headline shows once it is whole on the screen; the body waits under the bar until the halves lock */
+  .press h2,:lang(fr) .press h2{height:calc(var(--bh,200)*1px);align-items:center;padding-top:calc(var(--bh,200)*.09px);font-size:min(5vw,11.6vh)}
+  .press .hl{opacity:var(--ol,1)}
+  .press .hr{opacity:var(--or,1)}
+  .press p{color:var(--ink);margin:calc(4.5*var(--vh) + 1.25em) 0 0 calc(50% + var(--dl,40)*1px);opacity:var(--lk,0);transform:none}
+
+  /* spine / under: headline to the left of the red line, body to its right */
+  .spine,.under{display:grid;grid-template-columns:1fr 1fr;column-gap:4.6vw;align-items:start}
+  .spine h2,.under h2{justify-self:end;text-align:right}
+  .spine p,.under p{justify-self:start;padding-top:.3em}
+  .under{column-gap:calc(var(--gp,140)*2px)}
+  [data-id=humans] h2{font-size:min(4.5vw,10.8vh)}
+  [data-id=together] h2{font-size:min(3.5vw,8.4vh)}
+  [data-id=together] p{max-width:25ch}
+  :lang(fr) [data-id=together] h2{font-size:min(2.8vw,6.7vh)}
+  /* arm: a squared block on the logo margin, sized to fit in the left stroke of the second V */
+  .slab.arm h2,:lang(fr) .slab.arm h2{font-size:calc(var(--tw,700)*.12px);max-width:calc(var(--tw,700)*1px)}
+  .slab.arm p{max-width:min(30ch,calc(var(--tw,700)*1px))}
+
+  /* closing screen: it waits until the letters have settled; keyboard focus on its link brings the last screen */
+  .close{opacity:clamp(0,(var(--u) - .38)/.08,1)}
+  .close:focus-within{opacity:1}
+  .end .contact{scroll-margin-bottom:calc(85*var(--vh))}
+}
+
+.end{padding-bottom:26px}
+.close{padding-top:calc(13*var(--vh));flex-direction:row;justify-content:space-between;align-items:baseline;gap:5vw}
+.close h2{font-size:min(3.2vw,7.6vh)}
+.big{white-space:nowrap}
+footer{font-size:16px}
+
+@media(max-width:800px){
+  /* --fit: set by monogram.js on short screens, where the text would otherwise run out of its plate (1 everywhere else) */
+  h1{font-size:calc(clamp(25px,7.5vw,34px)*var(--fit,1));line-height:1.04}
+  h2{font-size:calc(clamp(30px,9.2vw,44px)*var(--fit,1))}
+  h2 br{display:none}
+  p{max-width:none;margin-top:.75em}
+  .txt p{font-size:max(15.5px,calc(.5em + .5em*var(--fit,1)));margin-top:calc(.75em*var(--fit,1))}
+  .txt,.close{position:fixed;top:calc(9.5*var(--vh));left:0;right:0;display:block;width:auto;margin:0;padding:0 22px;color:var(--ink);text-align:left;
+    opacity:clamp(0,min(var(--u)/.16,(1 - var(--u))/.16),1)}
+  section:not(.near) .txt,section:not(.near) .close{opacity:0}
+  section:not(.on) .txt,section:not(.on) .close{pointer-events:none}
+  .close .big{display:inline-block;margin-top:18px}
+  .close h2{font-size:calc(clamp(30px,9.2vw,44px)*var(--fit,1))}
+  .end{justify-content:flex-end}
+  footer{font-size:15.5px;gap:9px}
+  /* the scroll hint sits on the paper plate, not on the picture */
+  :root .scroll-hint,:root[data-theme] .scroll-hint{top:calc(40*var(--vh) - 30px);bottom:auto;left:auto;right:22px;color:var(--ink);mix-blend-mode:normal;font-size:14px}
+}
+@media(max-width:380px){
+  .txt,.close{top:calc(8.8*var(--vh))}
+  :root .scroll-hint,:root[data-theme] .scroll-hint{top:calc(40*var(--vh) - 25px);font-size:13px}
+}

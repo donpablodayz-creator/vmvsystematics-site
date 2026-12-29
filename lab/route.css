@@ -1,0 +1,62 @@
+/* VMV Systematics — ROUTE, "Night flight". Loaded after core.css. */
+:root{--bg:#05080d;--ink:#eef2f7;--dim:#c3ccd8}
+body{color:var(--ink)}
+
+/* type: Archivo, slightly wide, tight; set large on the darkest part of the frame */
+h1,h2{font-family:Archivo,Arial,sans-serif;font-stretch:112%;font-weight:570;letter-spacing:-.036em;line-height:.99;font-size:clamp(38px,min(4.1vw,9.2vh),124px);text-shadow:0 0 28px rgba(5,8,13,.6)}
+p{color:var(--dim);font-weight:420;letter-spacing:-.004em;text-shadow:0 0 14px rgba(5,8,13,.85)}
+/* a block of text is there from --a to --b of its section (route.js sets them: never on cloud, never after its picture has gone) */
+.txt{width:min(34vw,880px);top:23vh;opacity:clamp(0,min(calc((var(--u,0) - var(--a,-.03))*9),calc((var(--b,.955) - var(--u,0))*11)),1)}
+[data-id=hero] .txt{opacity:clamp(0,calc((.575 - var(--u,0))*7),1)}
+/* French runs longer: where a headline would reach past the calm part of the picture it is set a little smaller */
+:root[lang=fr] :is([data-id=time],[data-id=costs],[data-id=bar],[data-id=together]) h2{font-size:clamp(34px,min(3.7vw,8.3vh),112px)}
+
+/* the headline of the crossing is set across the dark water */
+[data-id=trade] .txt{top:47vh;width:min(52vw,1700px);opacity:clamp(0,min(calc((var(--u,0) - .575)*15),calc((.93 - var(--u,0))*14)),1)}
+[data-id=trade] h2{font-size:clamp(40px,min(6.2vw,13vh),184px)}
+[data-id=trade] p{max-width:34ch}
+:root[lang=fr] [data-id=trade] .txt{top:36vh}
+:root[lang=fr] [data-id=trade] h2{font-size:clamp(36px,min(5.45vw,11.4vh),162px)}
+
+/* on a screen that is not wide (4:3) the far quarter comes further left: its text column is narrower */
+@media(max-aspect-ratio:3/2) and (min-width:801px){[data-id=watch] .txt{width:min(30vw,880px)}}
+
+/* the header stays legible over whatever passes under it: a soft band of night across the whole width */
+.header::before{content:"";position:absolute;z-index:-1;inset:0 0 -38px;background:linear-gradient(rgba(5,8,13,.8),rgba(5,8,13,.5) 52%,rgba(5,8,13,0));pointer-events:none}
+/* red-orange means the line and nothing else */
+.progress i{background:rgba(238,242,247,.36)}
+
+/* closing */
+.end .close{padding-top:21vh}
+.end h2{max-width:14ch}
+footer{color:var(--dim)}
+footer p{text-shadow:none}
+
+/* chart manners: a scale bar, bottom left (its label keeps the case of the unit: m, km) */
+.chart{position:fixed;z-index:3;left:var(--pad);bottom:30px;display:flex;align-items:flex-end;gap:12px;font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.09em;color:rgba(238,242,247,.78);opacity:0;transition:opacity .4s;pointer-events:none}
+.chart.on{opacity:1}
+.chart i{display:block;width:100px;height:7px;border:1.5px solid currentColor;border-top:0}
+.scroll-hint{left:50%;transform:translateX(-50%);font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.16em;text-transform:uppercase;bottom:32px}
+
+/* phones: the text has its own band at the top, on a dark part of the place itself (a roof, the water); the line runs below or beside it */
+@media(max-width:800px){
+  h1{font-size:clamp(33px,10vw,58px)}
+  h2{font-size:clamp(30px,8.6vw,52px)}
+  .txt{top:9.6vh;width:auto;padding:0 22px 4vh}
+  p{max-width:34ch;margin-top:1.05em}
+  [data-id=hero] .txt{top:11vh}
+  [data-id=hero] p{max-width:30ch;margin-top:1.3em}
+  /* over the water the line runs down the right of the screen: the text keeps to the left */
+  [data-id=trade] .txt{top:36vh;width:auto;padding:0 34vw 4vh 22px;opacity:clamp(0,min(calc((var(--u,0) - .60)*16),calc((.93 - var(--u,0))*14)),1)}
+  [data-id=trade] h2{font-size:clamp(29px,8.4vw,50px)}
+  :root[lang=fr] [data-id=trade] .txt{top:34vh}
+  :root[lang=fr] [data-id=trade] h2{font-size:clamp(24px,6.7vw,40px)}
+  [data-id=trade] p{max-width:21ch}
+  [data-id=watch] .txt{padding:0 34vw 4vh 22px}
+  /* nothing may read through the header */
+  .header::before{inset:0 0 -16px;background:linear-gradient(rgba(5,8,13,.95) 76%,rgba(5,8,13,0))}
+  .chart{left:22px;bottom:20px}
+  .scroll-hint{bottom:22px;left:auto;right:22px;transform:none}
+  .end .close{padding-top:15vh}
+  .end h2{font-size:clamp(28px,8.2vw,50px)}
+}

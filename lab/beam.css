@@ -1,0 +1,59 @@
+/* BEAM — "The instrument". Page styles on top of core.css. */
+:root{--bg:#030406}
+h1,h2{font-family:'Bodoni Moda',Georgia,serif;font-weight:400;letter-spacing:-.03em;line-height:1.03;text-shadow:0 0 30px rgba(3,4,6,.85)}
+p{color:#d3d9e1;text-shadow:0 0 18px rgba(3,4,6,.9)}
+
+/* a shade under the fixed header: it stays legible when bright metal or light passes beneath it */
+.header{padding-bottom:84px;background:linear-gradient(to bottom,rgba(3,4,6,.88) 0,rgba(3,4,6,.74) 28%,rgba(3,4,6,.5) 50%,rgba(3,4,6,.24) 70%,rgba(3,4,6,.07) 88%,rgba(3,4,6,0) 100%);pointer-events:none}
+.header a,.header button{pointer-events:auto}
+/* red-orange has one meaning on this page, and it is not "how far you have scrolled" */
+.progress i{background:rgba(255,255,255,.4)}
+
+/* text sits on calm parts of the picture: sky, bare table, the dark plates. beam.js sets --fade, --top (in screens/100)
+   and, for the blocks that travel with the table, a max-width that keeps them clear of the light beside them */
+.txt,.end .close{z-index:1;opacity:var(--fade,1)}
+.band{display:none}
+
+/* the closing line: three lines, on the bare table above the exit plate; the legal lines on the bare table below it */
+.end h2{white-space:nowrap}
+.end .close{max-width:min(34vw,900px)}
+
+@media(min-width:801px){
+  [data-id=hero] .txt{width:min(52vw,1250px)}
+  [data-id=hero] h1{font-size:clamp(40px,min(4.2vw,9vh),140px)}
+  /* these blocks belong to the table: they travel with it, in the dark the dead rays leave, or on the plate itself */
+  [data-id=people] .txt,[data-id=ai] .txt,[data-id=time] .txt,[data-id=costs] .txt,[data-id=bar] .txt,[data-id=together] .txt{position:absolute;top:calc(var(--top,0)*var(--vh));padding-bottom:0}
+  [data-id=bar] .txt{width:min(30vw,780px)}
+  [data-id=together] .txt{width:min(26vw,700px)}
+  /* these hold their place while the scroll operates something */
+  [data-id=humans] .txt,[data-id=trade] .txt,[data-id=watch] .txt{padding-bottom:4vh}
+  [data-id=humans] .txt{top:27vh;width:min(31vw,800px)}
+  [data-id=trade] .txt,[data-id=watch] .txt{width:min(29vw,760px)}
+  [data-id=watch] .txt{top:33vh}
+  [data-id=risk]{padding-top:calc(60*var(--vh))}
+  [data-id=risk] .txt{top:calc(47.5*var(--vh));transform:translateY(-100%);padding-bottom:0;width:min(26vw,760px)}
+  [data-id=risk] h2{font-size:clamp(36px,min(4.1vw,8.4vh),128px)}
+  .end h2{font-size:clamp(36px,min(4.4vw,8.6vh),132px)}
+}
+@media(min-width:801px) and (max-width:1100px){
+  /* a window too narrow for the three legal lines side by side: they take two rows and sit lower, clear of the exit plate */
+  .end{padding-bottom:18px}
+  .end footer{gap:8px 40px}
+}
+
+@media(max-width:800px){
+  /* phones: the text owns the top of the screen (an opaque band once the sky has gone, as tall as the tallest block
+     of the language needs: --bandh), the instrument works below it. A block never shows below the band (--cut) */
+  .band{display:block;position:fixed;z-index:1;inset:0 0 auto 0;height:var(--bandh,calc(36*var(--vh)));pointer-events:none;opacity:var(--band,0);
+    background:linear-gradient(to bottom,#030406 0,#030406 calc(100% - 24px),rgba(3,4,6,0) 100%)}
+  .txt{top:calc(10*var(--vh));padding:0 22px 4vh;clip-path:inset(-90px -30px var(--cut,0px) -30px)}
+  [data-id=hero] .txt{padding-bottom:20vh;clip-path:none}
+  h1,h2{font-size:clamp(28px,8.2vw,40px)}
+  p{margin-top:.75em}
+  .header{padding-bottom:20px;background:linear-gradient(to bottom,rgba(3,4,6,.92) 0,rgba(3,4,6,.8) 60%,rgba(3,4,6,0) 100%)}
+  .end .close{position:sticky;top:calc(10*var(--vh));max-width:none;padding-top:0;gap:18px;clip-path:inset(-90px -30px var(--cut,0px) -30px)}
+}
+@media(max-width:375px){
+  /* narrow phones: the same size of type, set a little narrower, so that no block runs past four lines */
+  .txt p{font-stretch:91%}
+}
