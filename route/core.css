@@ -1,0 +1,75 @@
+/* VMV Systematics — shared base for the scroll pages in /lab. Each page adds its own stylesheet after this one. */
+@font-face{font-family:'Bodoni Moda';src:url(../assets/fonts/bodoni-moda-var.woff2) format('woff2');font-weight:400 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Bodoni Moda';src:url(../assets/fonts/bodoni-moda-italic-var.woff2) format('woff2');font-weight:400 900;font-style:italic;font-display:swap}
+@font-face{font-family:Archivo;src:url(../assets/fonts/archivo-var.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-style:normal;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url(../assets/fonts/plex-mono-400.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url(../assets/fonts/plex-mono-500.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'Instrument Serif';src:url(../assets/fonts/instrument-serif.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Instrument Serif';src:url(../assets/fonts/instrument-serif-italic.woff2) format('woff2');font-weight:400;font-style:italic;font-display:swap}
+
+:root{--vh:1vh;--bg:#0a0c10;--ink:#eef1f5;--dim:#aab3bf;--accent:#e0340f;--pad:clamp(22px,5vw,96px)}
+@supports(height:1lvh){:root{--vh:1lvh}}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg);scrollbar-width:none}
+html::-webkit-scrollbar{display:none}
+body{color:var(--ink);font-family:Archivo,Arial,sans-serif;font-size:clamp(17px,min(1.25vw,2.3vh),27px);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip}
+
+/* the scene: one fixed canvas behind the text, revealed once the first frames are drawn */
+#scene{position:fixed;inset:0 auto auto 0;width:100vw;height:calc(100*var(--vh));display:block;opacity:0;transition:opacity .35s}
+.ready #scene{opacity:1}
+
+main{position:relative;z-index:2;overflow-x:clip}
+section{position:relative}
+section[data-theme=light]{color:#101114}
+section[data-theme=dark]{color:#eef1f5}
+
+/* default text block: sticks while its tall section scrolls by */
+.txt{position:sticky;top:24vh;width:min(36vw,820px);margin-left:var(--pad);padding-bottom:18vh}
+[data-side=right] .txt{margin-left:auto;margin-right:var(--pad)}
+[data-side=center] .txt{margin-inline:auto;text-align:center}
+h1,h2{font-weight:400;line-height:1.04;letter-spacing:-.02em;text-wrap:balance;font-size:clamp(40px,min(5vw,9.4vh),150px)}
+p{margin-top:1.3em;max-width:36ch;text-wrap:pretty}
+
+/* header */
+.header{position:fixed;z-index:5;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:22px var(--pad);color:#eef1f5}
+:root[data-theme=light] .header{color:#101114}
+.wordmark img{display:block;width:clamp(150px,14vw,220px);height:auto}
+:root[data-theme=light] .wordmark img{filter:invert(1)}
+.header-actions{display:flex;align-items:center;gap:24px;font-size:17px}
+a{color:inherit;text-underline-offset:5px}
+.header .contact{text-decoration:none;font-weight:600}
+.header .contact:hover{text-decoration:underline}
+.language-switch{display:flex;gap:2px}
+button{font:inherit;color:inherit;background:none;border:0;padding:8px;cursor:pointer;opacity:.55}
+button[aria-pressed=true]{opacity:1;font-weight:600}
+button:hover{opacity:1}
+a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+
+/* last screen: closing line, contact, legal notice */
+.end{min-height:calc(100*var(--vh));display:flex;flex-direction:column;justify-content:space-between;padding:0 var(--pad) 30px}
+.close{padding-top:22vh;display:flex;flex-direction:column;gap:34px;align-items:flex-start}
+.big{font-size:clamp(19px,1.5vw,25px);font-weight:600;text-decoration-thickness:2px}
+footer{display:flex;flex-wrap:wrap;gap:12px 48px;justify-content:space-between;font-size:16px}
+footer p{margin:0;max-width:46ch}
+
+/* progress and scroll hint */
+.progress{position:fixed;z-index:3;right:0;top:0;bottom:0;width:4px}
+.progress i{display:block;height:100%;background:var(--accent);transform-origin:50% 0;transform:scaleY(0)}
+.scroll-hint{position:fixed;z-index:3;left:var(--pad);bottom:28px;font-weight:500;transition:opacity .3s;color:#eef1f5}
+:root[data-theme=light] .scroll-hint{color:#101114}
+
+@media(max-width:800px){
+  .txt,[data-side] .txt{width:auto;margin:0;padding:0 22px 20vh;top:11vh;text-align:left}
+  h1,h2{font-size:clamp(34px,10.4vw,58px)}
+  .header{padding:16px 22px}
+  .header-actions{gap:10px;font-size:16px}
+  .progress{width:3px}
+  .end{padding:0 22px 26px}
+  footer{flex-direction:column}
+}
+@media(max-width:400px){
+  .wordmark img{width:128px}
+  .header{padding:16px 16px 16px 22px}
+  .header-actions{gap:4px}
+  button{padding:8px 6px}
+}

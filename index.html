@@ -3,25 +3,32 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f1f1ee">
-    <meta name="description" content="VMV Systematics is a proprietary trading firm. It develops and executes quantitative and algorithmic strategies across financial markets, trading exclusively its own capital.">
+    <meta name="theme-color" content="#05080d">
     <meta name="referrer" content="no-referrer">
+    <meta name="description" content="VMV Systematics is a proprietary trading firm. It develops and executes quantitative and algorithmic strategies across financial markets, trading exclusively its own capital.">
+    <link rel="canonical" href="https://vmvsystematics.com/">
     <meta property="og:type" content="website">
+    <meta property="og:url" content="https://vmvsystematics.com/">
     <meta property="og:title" content="VMV Systematics — Proprietary trading company">
     <meta property="og:description" content="VMV Systematics is a proprietary trading firm. It develops and executes quantitative and algorithmic strategies across financial markets, trading exclusively its own capital.">
     <title>VMV Systematics — Proprietary trading company</title>
     <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <link rel="preload" href="assets/fonts/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="home.css?v=2">
-    <script src="home.js?v=2" defer></script>
+    <link rel="preload" href="assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="route/core.css?v=6">
+    <link rel="stylesheet" href="route/route.css?v=6">
+    <link rel="modulepreload" href="route/core.js?v=6">
+    <link rel="modulepreload" href="route/route-map.js?v=6">
+    <link rel="modulepreload" href="route/route-hall.js?v=6">
+    <link rel="modulepreload" href="route/route-yard.js?v=6">
+    <link rel="modulepreload" href="route/route-glsl.js?v=6">
+    <script type="module" src="route/route.js?v=6"></script>
   </head>
   <body>
     <canvas id="scene" aria-hidden="true"></canvas>
-    <div class="marks" aria-hidden="true"></div>
 
     <header class="header">
-      <a class="wordmark" href="index.html"><img src="assets/vmv-systematics-white-1200.png" alt="VMV Systematics — Proprietary trading company" width="1200" height="170"></a>
+      <a class="wordmark" href="./"><img src="assets/vmv-systematics-white-1200.png" alt="VMV Systematics — Proprietary trading company" width="1200" height="170"></a>
       <div class="header-actions">
         <a class="contact" href="#" data-mail-user="sam.ochin" data-mail-domain="vmvsystematics.com" data-i18n="contact">Contact</a>
         <nav class="language-switch" aria-label="Language">
@@ -32,93 +39,80 @@
     </header>
 
     <main>
-      <section data-id="hero" data-h="150" data-side="left" class="hero"><div class="txt">
-        <h1><span data-i18n="h0a">Quantitative research.</span> <span data-i18n="h0b">Systematic execution.</span></h1>
-        <p data-i18n="p0">VMV Systematics is a proprietary trading firm. We research, build and run our own trading models, with our own capital.</p>
+      <!-- 1. the town -->
+      <section data-id="hero" data-h="130" data-theme="dark"><div class="txt">
+        <h1 data-i18n="h_hero">Quantitative research. Systematic execution.</h1>
+        <p data-i18n="p_hero">VMV Systematics is a proprietary trading firm. We research, build and run our own models, and trade only our own capital.</p>
       </div></section>
 
-      <section data-id="question" data-h="230" data-side="left"><div class="txt">
-        <h2 data-i18n="h1">It starts with people who know markets.</h2>
-        <p data-i18n="p1">We look for behaviour that has a reason to exist: constraints, flows, habits that keep coming back. Asking the right question is the part we never delegate.</p>
+      <section data-id="people" data-h="230" data-theme="dark"><div class="txt">
+        <h2 data-i18n="h_people">People ask the questions.</h2>
+        <p data-i18n="p_people">Every model here starts as a question, asked by people who know markets. That part is not automated.</p>
       </div></section>
 
-      <section data-id="ai" data-h="360" data-side="right"><div class="beat"><div class="txt">
-        <h2 data-i18n="h2">AI gives it scale.</h2>
-        <p data-i18n="p2">Our machines turn one question into hundreds of candidate models, across markets and time frames. It is a breadth of research no desk could cover by hand.</p>
-      </div></div><div class="beat"><div class="txt">
-        <h2 data-i18n="ai2h">One standard for all of them.</h2>
-        <p data-i18n="ai2p">Every candidate goes through the same process, in the same order. Nobody skips a step, and that includes us.</p>
-      </div></div></section>
-
-      <section data-id="time" data-h="470" data-side="left"><div class="beat"><div class="txt">
-        <h2 data-i18n="h3">Time erases most of them.</h2>
-        <p data-i18n="p3">Every model is judged on markets it was never shown. The standard is the same for all of them, and it is set before we see the result.</p>
-      </div></div><div class="beat"><div class="txt">
-        <h2 data-i18n="time2h">Working once is not working.</h2>
-        <p data-i18n="time2p">We want models that hold in calm markets, in violent ones, and through the years everyone would rather forget.</p>
-      </div></div></section>
-
-      <section data-id="costs" data-h="500" data-side="right"><div class="beat"><div class="txt">
-        <h2 data-i18n="h4">Costs erase more.</h2>
-        <p data-i18n="p4">We charge a model everything the market will charge us. If the edge does not survive the bill, it was never an edge.</p>
-      </div></div><div class="beat"><div class="txt">
-        <h2 data-i18n="costs2h">Our testing is deliberately unkind.</h2>
-        <p data-i18n="costs2p">We would rather lose a good model on paper than fund a bad one with real money.</p>
-      </div></div></section>
-
-      <section data-id="bar" data-h="520" data-side="left"><div class="beat"><div class="txt">
-        <h2 data-i18n="h5">We are hard to impress.</h2>
-        <p data-i18n="p5">A great backtest is where our questions begin. Every attempt is counted, and the more we search, the higher the bar gets.</p>
-      </div></div><div class="beat"><div class="txt">
-        <h2 data-i18n="bar2h">Saying no is most of the job.</h2>
-        <p data-i18n="bar2p">What we turn down protects everything we keep.</p>
-      </div></div></section>
-
-      <section data-id="humans" data-h="320" data-side="right"><div class="txt">
-        <h2 data-i18n="h6">Powered by AI. Answerable to humans.</h2>
-        <p data-i18n="p6">No model trades our capital until one of us can explain why it should. What is left on this page has earned that conversation.</p>
+      <!-- 2. the hall -->
+      <section data-id="ai" data-h="240" data-theme="dark"><div class="txt">
+        <h2 data-i18n="h_ai">AI gives them scale.</h2>
+        <p data-i18n="p_ai">One question becomes hundreds of candidate models, across markets and time frames. None of them is trusted yet.</p>
       </div></section>
 
-      <section data-id="together" data-h="340" data-side="left"><div class="txt">
-        <h2 data-i18n="h7">Built to work together.</h2>
-        <p data-i18n="p7">We combine strategies that behave differently from one another. When one goes quiet, the others carry on.</p>
+      <section data-id="time" data-h="110" data-theme="dark"><div class="txt">
+        <h2 data-i18n="h_time">We refuse to be fooled by randomness.</h2>
+        <p data-i18n="p_time">Good strategies are rare. Lucky ones are everywhere. Testing on unseen market history erases most of them.</p>
       </div></section>
 
-      <section data-id="risk" data-h="440" data-side="right"><div class="beat"><div class="txt">
-        <h2 data-i18n="h8">Risk is decided first.</h2>
-        <p data-i18n="p8">Limits are set before the first order, and they do not negotiate. Staying in business comes ahead of any single opportunity.</p>
-      </div></div><div class="beat"><div class="txt">
-        <h2 data-i18n="risk2h">Built for the bad days.</h2>
-        <p data-i18n="risk2p">When markets turn violent, exposure is cut by rule. We do not wait to see how it feels.</p>
-      </div></div></section>
-
-      <section data-id="trade" data-h="460" data-side="left" class="dark"><div class="beat"><div class="txt">
-        <h2 data-i18n="h9">Then the machines trade.</h2>
-        <p data-i18n="p9">Signals become orders by rule, the same way every time. No mood, no hesitation, no exceptions.</p>
-      </div></div><div class="beat"><div class="txt">
-        <h2 data-i18n="trade2h">Every order has a reason.</h2>
-        <p data-i18n="trade2p">Each one leads back to a rule, a test, and a person who agreed to it.</p>
-      </div></div></section>
-
-      <section data-id="watch" data-h="330" data-side="right" class="dark"><div class="txt">
-        <h2 data-i18n="h10">And we keep watching.</h2>
-        <p data-i18n="p10">Every strategy is measured against what we expected of it. The ones that drift are cut back or retired, and research starts again.</p>
+      <section data-id="costs" data-h="110" data-theme="dark"><div class="txt">
+        <h2 data-i18n="h_costs">Costs erase more.</h2>
+        <p data-i18n="p_costs">Each survivor pays the full cost of trading before anyone here believes it. Nothing is assumed in our favour.</p>
       </div></section>
 
-      <section data-id="end" data-h="125" data-side="center" class="dark end">
+      <section data-id="bar" data-h="100" data-theme="dark"><div class="txt">
+        <h2 data-i18n="h_bar">We are hard to impress.</h2>
+        <p data-i18n="p_bar">We reject most of our own ideas, and we are comfortable with that. What survives has been given every chance to fail.</p>
+      </div></section>
+
+      <!-- 3. the yard -->
+      <section data-id="humans" data-h="270" data-theme="dark"><div class="txt">
+        <h2 data-i18n="h_humans">Powered by AI. Answerable to humans.</h2>
+        <p data-i18n="p_humans">No model reaches our capital on numbers alone. A person has to explain why it should work, and answer for it.</p>
+      </div></section>
+
+      <section data-id="together" data-h="160" data-theme="dark"><div class="txt">
+        <h2 data-i18n="h_together">No strategy carries the firm alone.</h2>
+        <p data-i18n="p_together">We combine strategies precisely because they behave differently. The firm rests on the whole, not on any one of them.</p>
+      </div></section>
+
+      <section data-id="risk" data-h="240" data-theme="dark"><div class="txt">
+        <h2 data-i18n="h_risk">Risk limits come first.</h2>
+        <p data-i18n="p_risk">They are set before the first order, and they hold. Staying in business comes before everything else.</p>
+      </div></section>
+
+      <!-- 4. the coast -->
+      <section data-id="trade" data-h="290" data-theme="dark"><div class="txt">
+        <h2 data-i18n="h_trade">Only then do the machines trade.</h2>
+        <p data-i18n="p_trade">Every order follows its rule, the same way every time. Nothing is traded on a hunch.</p>
+      </div></section>
+
+      <!-- closing -->
+      <section data-id="watch" data-h="220" data-theme="dark"><div class="txt">
+        <h2 data-i18n="h_watch">And we keep watching.</h2>
+        <p data-i18n="p_watch">Each model’s live behaviour is compared with what we expected of it. What drifts is cut back.</p>
+      </div></section>
+
+      <section data-id="end" data-h="100" data-theme="dark" class="end">
         <div class="close">
-          <h2><span data-i18n="h11a">Our research.</span> <span data-i18n="h11b">Our models.</span> <span data-i18n="h11c">Our capital.</span></h2>
-          <a class="contact big" href="#" data-mail-user="sam.ochin" data-mail-domain="vmvsystematics.com" data-i18n="contactLong">Contact the firm</a>
+          <h2 data-i18n="h_end">Our research. Our models. Our capital.</h2>
+          <a class="contact big" href="#" data-mail-user="sam.ochin" data-mail-domain="vmvsystematics.com" data-i18n="cta">Contact the firm</a>
         </div>
         <footer>
           <p data-i18n="notice">VMV Systematics does not manage third-party funds, provide investment services to third parties or solicit the public.</p>
-          <p data-i18n="illus">The lines on this page are drawn for illustration. They are not trading results.</p>
+          <p data-i18n="illus">The scenes on this page are an illustration. They do not show trading results.</p>
           <p>© <span id="year">2026</span> VMV Systematics SAS · <a href="mentions-legales.html" data-i18n="legal">Legal notice</a></p>
         </footer>
       </section>
     </main>
 
-    <div class="count" aria-hidden="true"><b>1</b><span></span></div>
+    <div class="chart" aria-hidden="true"><i></i><span></span></div>
     <div class="scroll-hint" aria-hidden="true" data-i18n="scroll">Scroll</div>
     <div class="progress" aria-hidden="true"><i></i></div>
   </body>

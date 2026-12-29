@@ -5,11 +5,11 @@
    moving parts, route-glsl.js holds the shaders, this file owns the film: the timeline (tracks keyed on section
    positions), the four scenes (the hall, the building behind it and the yard are one place with one camera), the
    words painted in the picture, the cloud, the glow and the final pass. */
-import { boot, clamp, mix, sm, ss, rng } from './core.js';
-import { makeTown, makeCoast, SHADOW, KIND } from './route-map.js?v=5';
-import { makeHall, HALL } from './route-hall.js?v=5';
-import { makeYard } from './route-yard.js?v=5';
-import * as SRC from './route-glsl.js?v=5';
+import { boot, clamp, mix, sm, ss, rng } from './core.js?v=6';
+import { makeTown, makeCoast, SHADOW, KIND } from './route-map.js?v=6';
+import { makeHall, HALL } from './route-hall.js?v=6';
+import { makeYard } from './route-yard.js?v=6';
+import * as SRC from './route-glsl.js?v=6';
 
 const FR = {
   title: 'VMV Systematics — Trading pour compte propre',
@@ -399,12 +399,12 @@ function build(gl, set, maps) {
   const lineHalf = S => (V.small ? 1.8 + 0.6 * ss(S, 10, 40) : 2.1 + 1.4 * ss(S, 12, 64)) * W / V.w;
 
   /* the line along a path, visible up to len1 (m); LN holds its pulses and is reused, never reallocated */
-  const LN = { pulse: 0, phase: 0, gap: 160, back: 0, backPhase: 0, tail: -1e6, gain: 1, wide: 1, rod: 0 };
+  const LN = { pulse: 0, phase: 0, gap: 160, back: 0, backPhase: 0, tail: -1e6, soft: 0, gain: 1, wide: 1, rod: 0 };
   const drawLine = (rb, len1, hw) => {
     const u = use(PR.ribbon);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.uniform4f(u.uCam, cam.x, cam.y, cam.sx, cam.sy); gl.uniform1f(u.uPx, cam.px);
-    gl.uniform4f(u.uR, hw * 42 + 8, 0, len1, 0);
+    gl.uniform4f(u.uR, hw * 42 + 8, 0, len1, -LN.soft);
     gl.uniform4f(u.uR2, hw, LN.pulse, LN.phase, LN.gap);
     gl.uniform4f(u.uR3, LN.tail, LN.back, LN.backPhase, LN.gain); gl.uniform1f(u.uWide, LN.wide); gl.uniform1f(u.uRod, LN.rod);
     gl.bindVertexArray(rb.vao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, rb.n);
@@ -640,6 +640,25 @@ function build(gl, set, maps) {
     shapes(yd.over, 0);                                  // the gantry crosses above the lines, and every clamp holds its conductor
   };
 
+  /* phones: on the building behind the hall the line lies in the open, as it does on a wide screen. It comes out from under the
+     band of roof that carries the text, runs down the building and becomes five there */
+  const roofRun = (yd, s, S, cy, OFF, hd, hwT) => {
+    const L = yd.L, band = cy - 0.14 * V.h / S, soft = band > HALL.END ? 64 * W / V.w : 0, y0 = Math.max(HALL.END, band) + 0.5 * soft / cam.px;
+    if (y0 > HALL.END + L.DEEP) return;
+    LN.pulse = LN.back = 0; LN.soft = soft; cam.y = cy;
+    if (y0 < HALL.SPLIT) { LN.tail = lenAtY(hall.path, y0); LN.wide = mix(0.5, 0.05, ss(K.yIn(s), 0, 0.2)); hallTrunk(s, cy - 0.5 * V.h / S, hd, hwT); }
+    cam.y = cy - OFF; LN.wide = 0.1; LN.rod = 1;
+    const hw = Math.max(lineHalf(S) * 0.7, L.CR * cam.px + 0.4), hy = mix(L.YS, L.JAW - 0.2, K.yIn(s));
+    if (hy > L.YS + 0.3) for (let k = 0; k < 5; k++) {
+      const rb = yd.lines[k], len = lenAtY(rb, Math.min(hy, L.YR));
+      LN.tail = lenAtY(rb, Math.max(y0 - OFF, L.YS));
+      if (len <= LN.tail) continue;
+      drawLine(rb, len, hw);
+      if (hy < L.YR) { posAt(rb, len); drawHead(P2[0], P2[1], 1, hw); }
+    }
+    LN.tail = -1e6; LN.soft = 0; LN.wide = 1; LN.rod = 0; cam.y = cy;
+  };
+
   const scenes = [
     (s, t) => {                                          // 1. THE TOWN
       const U = V.small ? V.w / 390 : mix(V.w / 2752, V.h / 1152, ss(s, 0.05, 1.25)), S = K.tZoom(s) * U, hd = K.tHead(s);
@@ -714,7 +733,7 @@ function build(gl, set, maps) {
         cam.y = cy - OFF;
         gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); shapes(yd.roof, 1);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); shapes(yd.roof, 0);
-        if (!V.small) yardLines(yd, s, S);
+        if (V.small) roofRun(yd, s, S, cy, OFF, hd, hwT); else yardLines(yd, s, S);
         cam.y = cy;
       }
       if (!V.small) hallTrunk(s, top, hd, hwT);

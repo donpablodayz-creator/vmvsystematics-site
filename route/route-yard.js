@@ -8,8 +8,8 @@
    the moving parts for one frame from a handful of numbers between 0 and 1.
    Two layouts: wide (desk and ultrawide) and compact (phones). World units are metres, y grows down the page;
    y = 0 is the row of isolators, x = 0 the middle bay and the trunk. */
-import { rng } from './core.js';
-import { Buf, shape, KIND } from './route-map.js?v=5';
+import { rng } from './core.js?v=6';
+import { Buf, shape, KIND } from './route-map.js?v=6';
 
 const { BOX, TUBE, DISC, TRAY, SHADE, CAR, TREE } = KIND;
 const sm = t => { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); };

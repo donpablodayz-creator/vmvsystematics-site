@@ -695,7 +695,7 @@ void main(){
     return;
   }
   float hw = uR2.x;
-  float tail = clamp((vS.y - uR3.x) * uPx / 1.5 + 0.5, 0.0, 1.0);
+  float tail = clamp((vS.y - uR3.x) * uPx / max(-uR.w, 1.5) + 0.5, 0.0, 1.0);     // -uR.w: over how many px it begins
   float vis = clamp((uR.z - vS.y) * uPx / 1.5 + 0.5, 0.0, 1.0) * tail;
   float pl = max(4.0 / uPx, uR2.w * 0.05);
   float ph = abs(fract((vS.y - uR2.z) / uR2.w) - 0.5) * uR2.w;          // metres to the nearest pulse

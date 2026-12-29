@@ -2,7 +2,7 @@
    Runs once at load and returns flat Float32Arrays of instances for the renderer in route.js.
    World units are metres; x grows to the right, y grows DOWN the page (the map is heading-down).
    Nothing here is real geography: both places are invented and anonymous. */
-import { rng } from './core.js';
+import { rng } from './core.js?v=6';
 
 export const KIND = {
   GABLE: 0, HIP: 1, FLAT: 2, TREE: 3, CHIM: 4, FIELD: 5, GLASS: 6, SLAB: 7, DORMER: 8, SHADE: 9, BOAT: 10,
